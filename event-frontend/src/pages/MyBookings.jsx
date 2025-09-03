@@ -9,39 +9,53 @@ export default function MyBookings() {
   useEffect(() => {
     const fetchBookings = async () => {
       try {
-        const { data } = await axios.get("http://localhost:5000/api/bookings/my", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const { data } = await axios.get(
+          "http://localhost:5000/api/bookings/my",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
         setBookings(data);
       } catch (error) {
-        console.error(error);
+        console.error("Error fetching bookings:", error);
       }
     };
     fetchBookings();
   }, [token]);
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-4">My Bookings</h1>
-      <div className="space-y-4">
-        {bookings.length === 0 && <p>No bookings yet.</p>}
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-6">My Bookings</h1>
 
+      {bookings.length === 0 && <p>No bookings yet.</p>}
+
+      <div className="space-y-6">
         {bookings.map((booking) => (
-          <div key={booking._id} className="bg-white p-4 rounded shadow">
-            <h2 className="text-lg font-bold">{booking.event.title}</h2>
-            <p>{booking.event.description}</p>
-            <p>{new Date(booking.event.date).toDateString()}</p>
+          <div
+            key={booking._id}
+            className="bg-white p-4 rounded shadow hover:shadow-lg transition"
+          >
+            {booking.event ? (
+              <>
+                <h2 className="text-lg font-bold">{booking.event.title}</h2>
+                <p className="text-gray-700">{booking.event.description}</p>
+                <p className="text-gray-500 mt-1">
+                  {new Date(booking.event.date).toDateString()}
+                </p>
+              </>
+            ) : (
+              <p className="text-red-500">Event has been removed</p>
+            )}
 
-            {/*Only render ONE QR code per booking */}
             <div className="mt-4 flex justify-center">
               <QRCodeCanvas
-                value={booking.bookingCode} // or booking._id if no bookingCode
+                value={booking.bookingCode || booking._id}
                 size={128}
               />
             </div>
 
             <p className="text-sm text-gray-500 mt-2">
-              Ticket Code: {booking.bookingCode}
+              Ticket Code: {booking.bookingCode || "N/A"}
             </p>
           </div>
         ))}

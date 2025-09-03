@@ -7,17 +7,19 @@ const router = express.Router();
 // Create event (Admin only)
 router.post("/", protect, adminOnly, async (req, res) => {
   try {
-    const { title, description, date, location } = req.body;
+    const { title, description, date, venue, price, seats } = req.body;
     const newEvent = await Event.create({
       title,
       description,
       date,
-      location,
+      venue,
+      price,
+      seats,
       createdBy: req.user.id
     });
     res.status(201).json(newEvent);
   } catch (error) {
-    res.status(500).json({ message: "Error creating event", error });
+    res.status(500).json({ message: "Error creating event", error: error.message });
   }
 });
 
@@ -27,7 +29,7 @@ router.get("/", async (req, res) => {
     const events = await Event.find().populate("createdBy", "name email");
     res.json(events);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching events", error });
+    res.status(500).json({ message: "Error fetching events", error: error.message });
   }
 });
 
@@ -38,22 +40,18 @@ router.get("/:id", async (req, res) => {
     if (!event) return res.status(404).json({ message: "Event not found" });
     res.json(event);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching event", error });
+    res.status(500).json({ message: "Error fetching event", error: error.message });
   }
 });
 
 // Update event (Admin only)
 router.put("/:id", protect, adminOnly, async (req, res) => {
   try {
-    const updatedEvent = await Event.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
+    const updatedEvent = await Event.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!updatedEvent) return res.status(404).json({ message: "Event not found" });
     res.json(updatedEvent);
   } catch (error) {
-    res.status(500).json({ message: "Error updating event", error });
+    res.status(500).json({ message: "Error updating event", error: error.message });
   }
 });
 
@@ -64,7 +62,7 @@ router.delete("/:id", protect, adminOnly, async (req, res) => {
     if (!deletedEvent) return res.status(404).json({ message: "Event not found" });
     res.json({ message: "Event deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting event", error });
+    res.status(500).json({ message: "Error deleting event", error: error.message });
   }
 });
 

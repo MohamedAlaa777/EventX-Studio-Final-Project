@@ -6,12 +6,13 @@ export const protect = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // attach user data
+    req.user = decoded; // contains { id, role, ... }
     next();
   } catch (error) {
     res.status(401).json({ message: "Invalid token" });
   }
 };
+
 
 export const adminOnly = (req, res, next) => {
   if (req.user?.role !== "admin") {
